@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getJson } from '../api/client.js';
 
-export function useApiData<T>(path: string) {
+export function useApiData<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -13,7 +12,7 @@ export function useApiData<T>(path: string) {
     setError(null);
     setLoading(true);
 
-    getJson<T>(path)
+    load()
       .then((result) => {
         if (active) setData(result);
       })
@@ -29,7 +28,7 @@ export function useApiData<T>(path: string) {
     return () => {
       active = false;
     };
-  }, [path]);
+  }, [load]);
 
   return { data, error, loading };
 }

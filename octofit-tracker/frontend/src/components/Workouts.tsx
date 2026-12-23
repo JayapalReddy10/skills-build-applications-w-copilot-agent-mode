@@ -1,4 +1,6 @@
+import { useCallback } from 'react';
 import { CapabilityCard } from './CapabilityCard.js';
+import { getJson } from '../api/client.js';
 import { useApiData } from '../hooks/useApiData.js';
 
 type WorkoutSuggestion = {
@@ -8,9 +10,13 @@ type WorkoutSuggestion = {
 
 export default function Workouts() {
   const userEmail = encodeURIComponent('mona@example.com');
-  const { data, error, loading } = useApiData<{ suggestions: WorkoutSuggestion[] }>(
-    `/api/workouts/suggestions/${userEmail}`,
+  const loadSuggestions = useCallback(
+    () => getJson<{ suggestions: WorkoutSuggestion[] }>(
+      `/api/workouts/suggestions/${userEmail}`,
+    ),
+    [userEmail],
   );
+  const { data, error, loading } = useApiData(loadSuggestions);
   const suggestions = data?.suggestions ?? [];
 
   return (

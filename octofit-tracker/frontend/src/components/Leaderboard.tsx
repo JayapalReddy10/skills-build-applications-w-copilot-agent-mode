@@ -1,4 +1,6 @@
+import { useCallback } from 'react';
 import { CapabilityCard } from './CapabilityCard.js';
+import { getJson } from '../api/client.js';
 import { useApiData } from '../hooks/useApiData.js';
 
 type LeaderboardEntry = {
@@ -8,7 +10,11 @@ type LeaderboardEntry = {
 };
 
 export default function Leaderboard() {
-  const { data, error, loading } = useApiData<{ leaderboard: LeaderboardEntry[] }>('/api/leaderboard');
+  const loadLeaderboard = useCallback(
+    () => getJson<{ leaderboard: LeaderboardEntry[] }>('/api/leaderboard'),
+    [],
+  );
+  const { data, error, loading } = useApiData(loadLeaderboard);
   const leaderboard = data?.leaderboard ?? [];
 
   return (

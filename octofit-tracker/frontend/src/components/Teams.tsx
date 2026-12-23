@@ -1,4 +1,6 @@
+import { useCallback } from 'react';
 import { CapabilityCard } from './CapabilityCard.js';
+import { getJson } from '../api/client.js';
 import { useApiData } from '../hooks/useApiData.js';
 
 type Team = {
@@ -8,7 +10,11 @@ type Team = {
 };
 
 export default function Teams() {
-  const { data, error, loading } = useApiData<{ teams: Team[] }>('/api/teams');
+  const loadTeams = useCallback(
+    () => getJson<{ teams: Team[] }>('/api/teams'),
+    [],
+  );
+  const { data, error, loading } = useApiData(loadTeams);
   const teams = data?.teams ?? [];
 
   return (
