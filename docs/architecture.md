@@ -28,22 +28,24 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
-Record your plan here before editing code.
-
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Route components fetch through `src/api/client.ts`, use a shared `useApiData` hook, and render success data through `CapabilityCard`. Loading, empty, and accessible error states are handled in the shared card.
+- Logic tier decision: Express routes remain thin and delegate to explicit service functions in `octofitService.ts`. Services validate inputs, translate invalid data into deliberate 4xx errors, and keep business behavior out of routes.
+- Data tier decision: Mongoose schemas own required-field validation and Team's empty-members default. Seed logic remains idempotent and preserves unrelated records.
+- Activity tracking approach: POST validates non-empty activity type, positive minutes, well-formed IDs, and existing user/team references. It stores `points` equal to submitted minutes and records the creation time in `occurredAt`.
+- Team management approach: POST requires a non-empty name and mascot, accepts an optional members array, validates that all member IDs exist, and preserves submitted team fields.
+- Leaderboard approach: Aggregate activity points by team, include teams with zero points, sort by descending total points with a deterministic team-name tie-break, and assign 1-based ranks.
+- Workout suggestions approach: Find the requested user, inspect their latest activity, map run/cycle to endurance, walk to mobility, and strength to strength. If no activity focus is known, use the user's fitness goal. Return matching workouts with a reason explaining the selected focus; unknown users receive a deliberate 404.
 
 ## Test plan
 
-Record the commands you run and what each failure means.
+Run these commands from the repository root:
 
-- Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
-- API command: `npm run test:api --prefix octofit-tracker/backend`
-- Frontend command: `npm test --prefix octofit-tracker/frontend`
-- Backend build command: `npm run build --prefix octofit-tracker/backend`
-- Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+| Check | Command | Result |
+| --- | --- | --- |
+| Data contracts | `npm run test:data --prefix octofit-tracker/backend` | Passed: 5/5 |
+| API contracts | `npm run test:api --prefix octofit-tracker/backend` | Passed: 4/4 |
+| Frontend contracts | `npm test --prefix octofit-tracker/frontend` | Passed: 15/15 |
+| Backend type check | `npm run build --prefix octofit-tracker/backend` | Passed |
+| Frontend type check and production build | `npm run build --prefix octofit-tracker/frontend` | Passed |
+
+The data test verifies schema requirements and idempotent seed behavior. The API test verifies activity/team validation and creation, leaderboard ranking, and workout matching. The frontend test verifies route data rendering plus loading, empty, and accessible error states.
